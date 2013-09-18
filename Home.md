@@ -113,3 +113,17 @@ The tricky parts were to support the creation of the test instance and to execut
 The test instance needs to be built top down, i.e. create the top level instance, which is required to create the first level instance, which is required to create the second level instance, etc., until the actual test instance can be created. In order to execute all @Before and @After statements defined along the hierarchy of a context another extension needs to be placed to scan all classes along the context hierarchy and gather the statements accordingly.
 
 With these changes in place the runner works great. As it was built upon the BlockJUnit4ClassRunner it also supports all features that are support by this runner. Therefore, no need to hesitate. Check it out today and give it a try. Feedback is very welcomed and appreciated. :)
+
+To use the runner, simply add the following dependency to your project:
+
+```
+<dependency>
+  <groupId>de.bechte.junit</groupId>
+  <artifactId>junit-hierarchicalcontextrunner</artifactId>
+  <version>4.11</version>
+  <scope>test</scope>
+</dependency>
+
+```
+
+The version should match your JUnit version, supported since 4.11.
