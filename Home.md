@@ -114,7 +114,9 @@ The test instance needs to be built top down, i.e. create the top level instance
 
 With these changes in place the runner works great. As it was built upon the BlockJUnit4ClassRunner it also supports all features that are support by this runner. Therefore, no need to hesitate. Check it out today and give it a try. Feedback is very welcomed and appreciated. :)
 
-To use the runner, simply add the following dependency to your project:
+To use the runner, simply add the following maven dependency to your project or click one of the downloads below:
+
+## Maven Dependency
 
 ```
 <dependency>
@@ -125,5 +127,8 @@ To use the runner, simply add the following dependency to your project:
 </dependency>
 
 ```
+
+## Downloads
+* [junit-hierarchicalcontextrunner-4.11.jar](https://oss.sonatype.org/service/local/repositories/releases/content/de/bechte/junit/junit-hierarchicalcontextrunner/4.11/junit-hierarchicalcontextrunner-4.11.jar)
 
 The version should match your JUnit version, supported since 4.11.
