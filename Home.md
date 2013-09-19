@@ -6,10 +6,13 @@ The idea was born and I started to work on a hierarchical context runner for JUn
 
 ```java
 
-package org.junit.samples.hierarchicalcontext;
+package de.bechte.junit.samples.context;
 
-import org.junit.*;
-import org.junit.experimental.runners.context.HierarchicalContextRunner;
+import de.bechte.junit.runners.context.HierarchicalContextRunner;
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import static org.junit.Assert.assertEquals;
