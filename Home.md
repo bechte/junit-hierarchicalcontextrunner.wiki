@@ -65,7 +65,7 @@ public class MainTest {
 
 ```
 
-In this example one can see, that tests with equal preconditions can be grouped into contexts. It doesn't matter how many contexts you have and it doesn't matter how deep your context hierarchy grows. The HierarchicalContextRunner supports as many contexts as you are required to create to structure your tests well and nicely.
+In this example one can see, that tests with equal preconditions can be grouped into contexts. It doesn't matter how many contexts you have and it doesn't matter how deep your context hierarchy grows. The HierarchicalContextRunner supports as many contexts as you are required to create to structure your tests well and nicely. (More examples can be found within the [samples folder](https://github.com/bechte/junit-hierarchicalcontextrunner/tree/master/src/test/java/de/bechte/junit/samples))
 
 Instead of using inner static classes, the hierarchical context runner supports member classes to create a context. This has several advantages over the use of static classes:
 
