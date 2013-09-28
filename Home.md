@@ -1,129 +1,85 @@
-Anyone familiar with Ruby Specs knows, that using a context to structure your unit tests helps to keep your tests clean and readable, while it also reduces the number of boilerplate setup code tremendously.
+Anyone familiar with Ruby Specs knows, that using hierarchical contexts to structure your unit tests helps to keep your tests clean and readable, while it also reduces the number of boilerplate setup code tremendously.
 
-After watching [episode 20 of Uncle Bob’s CleanCoders screencast](http://cleancoders.com/codecast/clean-code-episode-20/show), I found myself disappointed about the missing context ability of JUnit's default test runner. Also Uncle Bob came up with a workaround of creating contexts by using inner static classes and inheritance (this is all the Enclosed runner supports), I felt like this was wrong and also, that it should be possible to come up with a test runner that supports something like the Ruby Specs Contexts.
+After watching [episode 20 of Uncle Bob’s CleanCoders screencast](http://cleancoders.com/codecast/clean-code-episode-20/show), I found myself disappointed about the missing context ability of JUnit's default test runner. Also Uncle Bob came up with a workaround of creating contexts by using inner static classes and inheritance (this is all the experimental Enclosed runner supports). I felt like this was wrong and also, that it should be possible to come up with a test runner that supports something like the Ruby Specs Contexts.
 
-The idea was born and I started to work on a hierarchical context runner for JUnit, supporting tests like the following example:
+The idea was born and I started to work on a hierarchical context runner for JUnit, supporting a structure like the following:
 
 ```java
 
-package de.bechte.junit.samples.context;
-
-import de.bechte.junit.runners.context.HierarchicalContextRunner;
-import org.junit.AfterClass;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-
-import static org.junit.Assert.assertEquals;
-
 @RunWith(HierarchicalContextRunner.class)
-public class BankTest {
-    private static final double MONEY_DELTA = .00001;
+public class MainTest {
+  // ... some constants and helpers ...
 
-    @BeforeClass
-    public static void beforeClassFirstLevel() throws Exception {
-        // Silly, just for demonstration, that before class works for the main class
-        System.out.println("Setup Database, etc...");
+  @BeforeClass
+  public static void runsOnlyOnce_Before_AllTestsInMainTest() throws Exception {...}
+
+  @AfterClass
+  public static void runsOnlyOnce_After_AllTestsInMainTest() throws Exception {...}
+
+  @Test
+  public void simpleTestInTheMainContext() throws Exception {...}
+
+  @Test
+  public void anotherTestInTheMainContext() throws Exception {...}
+
+  // ... more tests in the main context ...
+
+  public class SubContext {
+    @Before
+    public void runs_Before_EachTestWithinSubContextAndAllContainingContexts() {...}
+
+    @After
+    public void runs_After_EachTestWithinSubContextAndAllContainingContexts() {...}
+
+    @Test
+    public void simpleTestInTheSubContext() throws Exception {...}
+
+    // ... more tests in the sub context ...
+
+    public class SubSubContext1 {
+      @Before
+      public void runs_Before_EachTestWithinSubSubContext1AndAllContainingContexts() {...}
+
+      @After
+      public void runs_After_EachTestWithinSubSubContext1AndAllContainingContexts() {...}
+
+      @Test
+      public void simpleTestInTheSubSubContext1() throws Exception {...}
+
+      // ... more tests in the sub sub context 1 ...
     }
 
-    @AfterClass
-    public static void afterClassFirstLevel() throws Exception {
-        // Silly, just for demonstration, that after class works for the main class
-        System.out.println("Cleanup Database, etc...");
-    }
+    public class SubSubContext2 {
+      @Before
+      public void runs_Before_EachTestWithinSubSubContext2AndAllContainingContexts() {...}
 
-    private static void assertMoneyEquals(double expected, double actual) {
-        assertEquals(expected, actual, MONEY_DELTA);
-    }
+      @After
+      public void runs_After_EachTestWithinSubSubContext2AndAllContainingContexts() {...}
 
-    public class BankContext {
-        @Before
-        public void setCurrentInterestRate() {
-            Bank.currentInterestRate = 2.75;
-        }
+      @Test
+      public void simpleTestInTheSubSubContext2() throws Exception {...}
 
-        @Test
-        public void interestRateIsSet() {
-            // Rather stupid test, but it shows, that tests
-            // on this level get also executed smoothly...
-            assertMoneyEquals(2.75, Bank.currentInterestRate);
-        }
-
-        public class NewAccountContext {
-            private Account newAccount;
-
-            @Before
-            public void createNewAccount() throws Exception {
-                newAccount = new Account();
-            }
-
-            @Test
-            public void balanceIsZero() throws Exception {
-                assertMoneyEquals(0.0, newAccount.getBalance());
-            }
-
-            @Test
-            public void interestRateIsSet() throws Exception {
-                assertMoneyEquals(2.75, newAccount.getInterestRate());
-            }
-        }
-
-        public class OldAccountContext {
-            private Account oldAccount;
-
-            @Before
-            public void createOldAccount() throws Exception {
-                oldAccount = new Account();
-            }
-
-            public class AfterInterestRateChangeContext {
-                private double oldInterestRate = 0;
-
-                @Before
-                public void changeInterestRate() {
-                    oldInterestRate = Bank.currentInterestRate;
-                    Bank.currentInterestRate = 3.25;
-                }
-
-                @After
-                public void resetInterestRate() {
-                    Bank.currentInterestRate = oldInterestRate;
-                }
-
-                @Test
-                public void shouldHaveOldInterestRate() throws Exception {
-                    assertMoneyEquals(2.75, oldAccount.getInterestRate());
-                }
-
-                @Test
-                public void failingTest() throws Exception {
-                    assertMoneyEquals(1.0, Bank.currentInterestRate);
-                }
-
-                @Test
-                @Ignore
-                public void ignoredTest() throws Exception {
-                    // whatever
-                }
-            }
-        }
+      // ... more tests in the sub sub context 2 ...
     }
 }
 
 ```
 
+In this example one can see, that tests with equal preconditions can be grouped into contexts. It doesn't matter how many contexts you have and it doesn't matter how deep your context hierarchy grows. The HierarchicalContextRunner supports as many contexts as you are required to create to structure your tests well and nicely.
+
 Instead of using inner static classes, the hierarchical context runner supports member classes to create a context. This has several advantages over the use of static classes:
 
-* No inheritance needed
-* The tests within an inner class have access to all members of a higher level class.
+* No inheritance!
+* Well structured tests
+* The context hierarchy is represented within the outline of your IDE
+* The tests within an inner context have access to all members of a higher level context.
 * Static inner classes are not scanned for tests (according to the BlockJUnit4ClassRunner) and can be used to create stubs and helpers
 
-The tricky parts were to support the creation of the test instance and to execute all @Before and @After statements along the context hierarchy for each test.
+The tricky parts were to support the creation of the test instance and to execute all @Before, @After and @Rule statements along the context hierarchy for each test.
 
-The test instance needs to be built top down, i.e. create the top level instance, which is required to create the first level instance, which is required to create the second level instance, etc., until the actual test instance can be created. In order to execute all @Before and @After statements defined along the hierarchy of a context another extension needs to be placed to scan all classes along the context hierarchy and gather the statements accordingly.
+The test instance needs to be built top-down, i.e. create the top level instance, which is required to create the first level instance, which is required to create the second level instance, etc., until the actual test instance can be created. In order to execute all @Before, @After and @Rule statements defined along the hierarchy of a context another extension needs to be placed to scan all classes along the context hierarchy and gather the statements accordingly.
 
-With these changes in place the runner works great. As it was built upon the BlockJUnit4ClassRunner it also supports all features that are support by this runner. Therefore, no need to hesitate. Check it out today and give it a try. Feedback is very welcomed and appreciated. :)
+With these changes in place the runner works great. As it was built upon the BlockJUnit4ClassRunner it also supports all features that are supported by this runner. Therefore, no need to hesitate. Check it out today and give it a try. Feedback is very welcomed and appreciated. :)
 
 To use the runner, simply add the following maven dependency to your project or click one of the downloads below:
 
@@ -142,4 +98,4 @@ To use the runner, simply add the following maven dependency to your project or 
 ## Downloads
 * [junit-hierarchicalcontextrunner-4.11.jar](https://oss.sonatype.org/service/local/repositories/releases/content/de/bechte/junit/junit-hierarchicalcontextrunner/4.11/junit-hierarchicalcontextrunner-4.11.jar)
 
-The version should match your JUnit version, supported since 4.11.
+The first two version numbers should match your JUnit version, e.g. 4.11 here. The last version number is a patch level for the HierarchicalContextRunner. You should always use the highest patch level available for your JUnit version.
