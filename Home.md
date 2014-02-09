@@ -89,7 +89,7 @@ To use the runner, simply add the following maven dependency to your project or 
 <dependency>
   <groupId>de.bechte.junit</groupId>
   <artifactId>junit-hierarchicalcontextrunner</artifactId>
-  <version>4.11.1</version>
+  <version>4.11.2</version>
   <scope>test</scope>
 </dependency>
 
