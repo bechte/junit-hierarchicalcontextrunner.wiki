@@ -89,14 +89,22 @@ To use the runner, simply add the following maven dependency to your project or 
 <dependency>
   <groupId>de.bechte.junit</groupId>
   <artifactId>junit-hierarchicalcontextrunner</artifactId>
+  <version>4.12.0</version>
+  <scope>test</scope>
+</dependency>
+```
+
+```
+<dependency>
+  <groupId>de.bechte.junit</groupId>
+  <artifactId>junit-hierarchicalcontextrunner</artifactId>
   <version>4.11.3</version>
   <scope>test</scope>
 </dependency>
-
 ```
 
 ## Downloads
-* [junit-hierarchicalcontextrunner-4.12.0-beta-1.jar](https://oss.sonatype.org/service/local/repositories/releases/content/de/bechte/junit/junit-hierarchicalcontextrunner/4.12.0-beta-1/junit-hierarchicalcontextrunner-4.12.0-beta-1.jar)
+* [junit-hierarchicalcontextrunner-4.12.0.jar](https://oss.sonatype.org/service/local/repositories/releases/content/de/bechte/junit/junit-hierarchicalcontextrunner/4.12.0/junit-hierarchicalcontextrunner-4.12.0.jar)
 * [junit-hierarchicalcontextrunner-4.11.3.jar](https://oss.sonatype.org/service/local/repositories/releases/content/de/bechte/junit/junit-hierarchicalcontextrunner/4.11.3/junit-hierarchicalcontextrunner-4.11.3.jar)
 
-The first two version numbers should match your JUnit version, e.g. 4.11 here. The last version number is a patch level for the HierarchicalContextRunner. You should always use the highest patch level available for your JUnit version.
+The first two version numbers should match your JUnit version, e.g. 4.12 here. The last version number is a patch level for the HierarchicalContextRunner. You should always use the highest patch level available for your JUnit version.
