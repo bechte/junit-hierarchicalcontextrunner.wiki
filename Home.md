@@ -36,6 +36,8 @@ public class MainTest {
 
     // ... more tests in the sub context ...
 
+    }
+
     public class SubSubContext1 {
       @Before
       public void runs_Before_EachTestWithinSubSubContext1AndAllContainingContexts() {...}
