@@ -1,4 +1,4 @@
-Anyone familiar with Ruby Specs knows, that using hierarchical contexts to structure your unit tests helps to keep your tests clean and readable, while it also reduces the number of boilerplate setup code tremendously.
+Anyone familiar with Ruby Specs knows that using hierarchical contexts to structure your unit tests helps to keep your tests clean and readable, while it also reduces the number of boilerplate setup code tremendously.
 
 After watching [episode 20 of Uncle Bob’s CleanCoders screencast](http://cleancoders.com/codecast/clean-code-episode-20/show), I found myself disappointed about the missing context ability of JUnit's default test runner. Also Uncle Bob came up with a workaround of creating contexts by using inner static classes and inheritance (this is all the experimental Enclosed runner supports). I felt like this was wrong and also, that it should be possible to come up with a test runner that supports something like the Ruby Specs Contexts.
 
